@@ -1,0 +1,882 @@
+/* ==========================================================================
+ * CASEY REAS — Choreographed Beat-by-Beat Documentary Stylesheet
+ *   - ONE sparse, high-impact story beat breathes on screen per moment
+ *   - Spatial choreography shifts anchor across every single beat (TL -> BR -> TR)
+ *   - Distinct editorial animation grammars: rise / drift / scale-settle / decode
+ *   - Interactive instruments surface SEPARATELY from narration, never mixed in
+ * ========================================================================== */
+
+:root {
+  --font-sans: "Inter", "Noto Sans SC", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+
+  --bg: #09090B;
+  --fg: #F4F2EC;
+  --fg-muted: rgba(244, 242, 236, 0.80);
+  --fg-faint: rgba(244, 242, 236, 0.22);
+  --accent: #E6A96E;
+
+  --accent-red: #D92B1D;
+  --accent-cobalt: #0044FF;
+
+  --margin-x: clamp(32px, 6vw, 96px);
+  --margin-top: clamp(32px, 5.5vh, 64px);
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-camera: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-act="dark"] {
+  --bg: #09090B;
+  --fg: #F4F2EC;
+  --fg-muted: rgba(244, 242, 236, 0.84);
+  --fg-faint: rgba(244, 242, 236, 0.22);
+  --accent: #E6A96E;
+}
+
+body[data-act="paper"] {
+  --bg: #F2F0E8;
+  --fg: #111111;
+  --fg-muted: rgba(17, 17, 17, 0.78);
+  --fg-faint: rgba(17, 17, 17, 0.18);
+  --accent: var(--accent-red);
+}
+
+body[data-act="alabaster"] {
+  --bg: #F6F5F0;
+  --fg: #111111;
+  --fg-muted: rgba(17, 17, 17, 0.78);
+  --fg-faint: rgba(17, 17, 17, 0.18);
+  --accent: var(--accent-cobalt);
+}
+
+body[data-act="cobalt"] {
+  --bg: #041030;
+  --fg: #F6F9FF;
+  --fg-muted: rgba(226, 238, 255, 0.86);
+  --fg-faint: rgba(145, 185, 255, 0.24);
+  --accent: #7CC0FF;
+}
+
+body[data-act="finale"] {
+  --bg: #0B0B0E;
+  --fg: #F4F2EC;
+  --fg-muted: rgba(244, 242, 236, 0.74);
+  --fg-faint: rgba(244, 242, 236, 0.22);
+  --accent: #FF4A38;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* Cinematic Camera Rig */
+#camera-rig {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+  transition: transform 1.25s var(--ease-camera);
+  will-change: transform;
+}
+
+#gl-canvas,
+#c2d-canvas,
+#wipe-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#gl-canvas { z-index: 1; opacity: 0; pointer-events: none; transition: opacity 0.32s ease; }
+#c2d-canvas { z-index: 2; opacity: 0; pointer-events: none; transition: opacity 0.32s ease; }
+#wipe-canvas { z-index: 25; pointer-events: none; }
+
+body[data-act="dark"] #gl-canvas { opacity: 1; pointer-events: auto; }
+body:not([data-act="dark"]) #c2d-canvas { opacity: 1; pointer-events: auto; }
+
+#shutter-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  background: #FFFFFF;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.38s ease;
+}
+#shutter-flash.is-flashing { opacity: 0.78; transition: opacity 0.04s linear; }
+
+#drag-divider {
+  position: fixed;
+  top: 0;
+  bottom: 58px;
+  width: 38px;
+  margin-left: -19px;
+  z-index: 14;
+  cursor: ew-resize;
+  display: none;
+  outline: none;
+}
+#drag-divider.is-visible { display: block; }
+
+/* ==========================================================================
+ * Choreographed Beat-by-Beat Stage
+ * ========================================================================== */
+#narrative-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+body.is-pure-canvas #narrative-stage,
+body.is-pure-canvas #bottom-nav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chapter {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+}
+
+.chapter.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.22s ease 0.08s, visibility 0s linear 0s;
+}
+
+/* Individual Sparse Narrative Beats — Positioned Across Distinct Spatial Anchors */
+.beat {
+  position: absolute;
+  max-width: min(560px, 46vw);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.beat--narrow {
+  max-width: min(440px, 37vw);
+}
+
+.beat--wide {
+  max-width: min(760px, 78vw);
+}
+
+@media (min-width: 901px) {
+  .chapter[data-index="6"] .beat--wide .voice-body {
+    white-space: nowrap;
+  }
+}
+
+.beat.is-current {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Spatial Anchors (Never Repeating the Same Corner Beat-to-Beat!) */
+.beat--bottom-center {
+  left: 50%;
+  bottom: clamp(72px, 11vh, 118px);
+  width: min(680px, 76vw);
+  max-width: 720px;
+  text-align: center;
+  transform: translate3d(-50%, 18px, 0);
+}
+
+.beat--mid-center {
+  left: 50%;
+  top: 56%;
+  width: min(680px, 76vw);
+  max-width: 720px;
+  text-align: center;
+  transform: translate3d(-50%, -50%, 0) scale(0.96);
+}
+
+.beat--tl {
+  left: var(--margin-x);
+  top: var(--margin-top);
+}
+
+.beat--tr {
+  right: var(--margin-x);
+  top: var(--margin-top);
+  text-align: right;
+}
+
+.beat--bl {
+  left: var(--margin-x);
+  bottom: clamp(72px, 10vh, 108px);
+}
+
+.beat--br {
+  right: var(--margin-x);
+  bottom: clamp(72px, 10vh, 108px);
+  text-align: right;
+}
+
+.beat--archive-full {
+  left: var(--margin-x);
+  right: var(--margin-x);
+  bottom: 70px;
+  max-width: none;
+}
+
+/* Distinct Motion Grammars per Beat (No clip-path on parent so soft reading veils NEVER clip into rectangles!) */
+.beat-anim--rise {
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.45s ease, transform 0.55s var(--ease-editorial), visibility 0s linear 0.45s;
+}
+.beat-anim--rise.is-current {
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.72s var(--ease-editorial) 0.16s, transform 0.82s var(--ease-editorial) 0.16s, visibility 0s linear 0s;
+}
+.beat--bottom-center.beat-anim--rise {
+  transform: translate3d(-50%, 24px, 0);
+}
+.beat--bottom-center.beat-anim--rise.is-current {
+  transform: translate3d(-50%, 0, 0);
+}
+
+.beat-anim--drift {
+  transform: translate3d(28px, 0, 0);
+  transition: opacity 0.42s ease, transform 0.55s var(--ease-editorial), visibility 0s linear 0.42s;
+}
+.beat-anim--drift.is-current {
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.72s var(--ease-editorial) 0.16s, transform 0.86s var(--ease-editorial) 0.16s, visibility 0s linear 0s;
+}
+.beat--bottom-center.beat-anim--drift {
+  transform: translate3d(calc(-50% + 28px), 0, 0);
+}
+.beat--bottom-center.beat-anim--drift.is-current {
+  transform: translate3d(-50%, 0, 0);
+}
+
+.beat-anim--scale {
+  transform: scale(0.95) translate3d(0, 12px, 0);
+  transition: opacity 0.45s ease, transform 0.65s var(--ease-editorial), visibility 0s linear 0.45s;
+}
+.beat-anim--scale.is-current {
+  transform: scale(1) translate3d(0, 0, 0);
+  transition: opacity 0.82s var(--ease-editorial) 0.16s, transform 0.92s var(--ease-editorial) 0.16s, visibility 0s linear 0s;
+}
+.beat--mid-center.beat-anim--scale {
+  transform: translate3d(-50%, -46%, 0) scale(0.95);
+}
+.beat--mid-center.beat-anim--scale.is-current {
+  transform: translate3d(-50%, -50%, 0) scale(1);
+}
+
+/* Dramatic Highlight Beat Entrance (Act 03 Finale) */
+.beat-anim--highlight {
+  transform: translate3d(0, 26px, 0) scale(0.96);
+  transition: opacity 0.45s ease, transform 0.65s var(--ease-editorial), visibility 0s linear 0.45s;
+}
+.beat-anim--highlight.is-current {
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: opacity 0.78s var(--ease-editorial) 0.12s, transform 0.92s var(--ease-editorial) 0.12s, visibility 0s linear 0s;
+}
+
+/* Staggered Delay Between Year/Title and Supporting Body Inside EVERY Beat! */
+.beat .year-mark,
+.beat .beat-tag,
+.beat .beat-title,
+.beat .voice-body,
+.beat .voice-serif,
+.beat .voice-highlight {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.32s ease, transform 0.36s ease;
+}
+
+.beat.is-current .year-mark,
+.beat.is-current .beat-tag {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.58s var(--ease-editorial) 0.08s, transform 0.66s var(--ease-editorial) 0.08s;
+}
+
+.beat.is-current .beat-title {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.66s var(--ease-editorial) 0.32s, transform 0.74s var(--ease-editorial) 0.32s;
+}
+
+.beat.is-current .voice-body,
+.beat.is-current .voice-serif {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.72s var(--ease-editorial) 0.64s, transform 0.80s var(--ease-editorial) 0.64s;
+}
+
+.beat.is-current .voice-body + .voice-body,
+.beat.is-current .voice-serif + .voice-serif {
+  transition-delay: 0.80s;
+}
+
+.beat.is-current .voice-highlight {
+  opacity: 1;
+  transform: translateY(0);
+  letter-spacing: -0.015em;
+  transition: opacity 0.88s var(--ease-editorial) 0.48s, transform 0.96s var(--ease-editorial) 0.48s, letter-spacing 1.1s var(--ease-editorial) 0.48s;
+}
+
+/* ZERO background boxes, cards, or veils — pure bare typography with optical contrast */
+body[data-act="dark"] .beat,
+body[data-act="cobalt"] .beat {
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.72), 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+body[data-act="paper"] .beat,
+body[data-act="alabaster"] .beat {
+  text-shadow: 0 0 18px rgba(242, 240, 232, 0.88);
+}
+
+/* ==========================================================================
+ * Documentary Typographic Voice (All Small Sizes Scaled +20% for Effortless Reading)
+ * ========================================================================== */
+.year-mark {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: clamp(2.8rem, 5vw, 4.6rem);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  color: rgba(17, 17, 17, 0.16);
+  margin-bottom: 12px;
+}
+.year-mark--cobalt { color: rgba(124, 192, 255, 0.28); }
+.year-mark--dark { color: rgba(244, 242, 236, 0.22); }
+
+.beat-tag {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.beat-tag--cobalt { color: #84C2FF; }
+
+.beat-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 2.95vw, 2.75rem);
+  font-weight: 400;
+  letter-spacing: -0.018em;
+  line-height: 1.24;
+  color: var(--fg);
+  margin-bottom: 16px;
+  text-wrap: balance;
+}
+.beat-title--light { color: #F5F3ED; }
+
+.voice-body {
+  font-size: clamp(1.1rem, 1.24vw, 1.22rem);
+  font-weight: 400;
+  line-height: 1.88;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+
+.voice-body + .voice-body,
+.voice-serif + .voice-serif {
+  margin-top: 12px;
+}
+
+.voice-body em {
+  font-style: italic;
+  font-family: var(--font-serif);
+  color: var(--fg);
+}
+
+.voice-serif {
+  font-family: var(--font-serif);
+  font-size: clamp(1.32rem, 1.78vw, 1.70rem);
+  font-weight: 300;
+  line-height: 1.78;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+
+.voice-highlight {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 3.0vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1.44;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  text-wrap: balance;
+  text-shadow: 0 4px 28px rgba(0, 68, 255, 0.45), 0 2px 12px rgba(0, 0, 0, 0.65);
+}
+
+.voice-serif--light { color: #F4F2EC; }
+.voice-serif--right { text-align: right; }
+.voice-serif--center { text-align: center; }
+
+.monument-quote {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.6vw, 3.35rem);
+  font-weight: 300;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  text-align: right;
+}
+
+/* ==========================================================================
+ * Detached Native Interactive Instruments (Surface Separately After Story Beats!)
+ * ========================================================================== */
+.instrument {
+  position: absolute;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 0.45s ease, transform 0.6s var(--ease-editorial), visibility 0s linear 0.45s;
+}
+
+.instrument.is-awake {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.72s var(--ease-editorial) 0.25s, transform 0.78s var(--ease-editorial) 0.25s, visibility 0s linear 0s;
+}
+
+.instrument--br {
+  right: var(--margin-x);
+  bottom: clamp(72px, 10vh, 108px);
+  text-align: right;
+}
+
+.instrument--bl {
+  left: var(--margin-x);
+  bottom: clamp(72px, 10vh, 108px);
+}
+
+.instrument--tr {
+  right: var(--margin-x);
+  top: var(--margin-top);
+}
+
+.instrument--row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+/* Act 03: Giant Scrubbable Cobalt Code Sculpture */
+.code-sculpture {
+  font-family: var(--font-mono);
+  font-size: clamp(1.35rem, 2.35vw, 2.25rem);
+  font-weight: 300;
+  line-height: 1.55;
+  color: rgba(162, 200, 255, 0.56);
+}
+.code-sculpture .ck {
+  font-size: 0.56em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-right: 12px;
+  color: rgba(162, 200, 255, 0.46);
+}
+.scrub-num {
+  color: #FFFFFF;
+  font-weight: 400;
+  cursor: ew-resize;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.48);
+  padding: 0 2px;
+  transition: background-color 0.15s ease;
+}
+.scrub-num:hover,
+.scrub-num.is-scrubbing {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-bottom-style: solid;
+}
+
+/* Act 04: Obsidian Rules */
+.rule-stack {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.rule-chip {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 4px 0;
+  font-family: var(--font-sans);
+  font-size: 1.08rem;
+  color: #F4F2EC;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+.rule-chip span { font-family: var(--font-mono); font-size: 0.88rem; color: #FF4A38; }
+.rule-chip:hover { color: #FF4A38; }
+.rule-chip:not(.is-on) { opacity: 0.42; text-decoration: line-through; }
+
+/* Act 05 & 07: Minimal Museum Action Stamps */
+.native-stamp,
+.stage-link {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0 0 4px 0;
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  color: var(--fg);
+  border-bottom: 1px solid var(--fg-faint);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.native-stamp:hover,
+.stage-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.native-stamp--light { color: #F4F2EC; border-bottom-color: rgba(244, 242, 236, 0.32); }
+
+.slice-feedback {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  color: var(--accent-red);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.slice-feedback.is-visible { opacity: 1; }
+
+/* Act 06: Grammar Switches */
+.grammar-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.grammar-group { display: inline-flex; align-items: baseline; gap: 14px; }
+.g-label { font-family: var(--font-mono); font-size: 0.88rem; color: var(--fg-muted); opacity: 0.68; }
+.opt-btn {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 2px 0;
+  font-family: var(--font-sans);
+  font-size: 1.04rem;
+  color: var(--fg-muted);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+.opt-btn:hover { color: var(--fg); }
+.opt-btn.is-selected { color: var(--fg); font-weight: 500; border-bottom-color: var(--accent-red); }
+
+/* Act 08: Dark-Gallery Museum Closing Room (Asymmetric Monograph + Lit Cotton-Paper Print Mat) */
+.beat--archive-full {
+  left: var(--margin-x);
+  right: var(--margin-x);
+  bottom: clamp(68px, 8.5vh, 96px);
+  max-width: none;
+}
+
+.finale-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) auto;
+  gap: clamp(32px, 6vw, 96px);
+  align-items: end;
+}
+
+.finale-monograph {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 780px;
+}
+
+.finale-epitaph {
+  font-family: var(--font-serif);
+  font-size: clamp(1.38rem, 2.0vw, 1.88rem);
+  font-weight: 300;
+  line-height: 1.52;
+  color: #F4F2EC;
+  text-wrap: balance;
+}
+
+.finale-timeline {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(240px, 1fr));
+  gap: 10px 26px;
+}
+
+.ft-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: rgba(244, 242, 236, 0.78);
+}
+
+.ft-item b {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: #FF4A38;
+  min-width: 48px;
+}
+
+.finale-citations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+
+.finale-citations a {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: rgba(244, 242, 236, 0.62);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.finale-citations a:hover {
+  color: #F4F2EC;
+  border-bottom-color: #FF4A38;
+}
+
+.finale-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  padding-top: 4px;
+}
+
+/* Museum Rag-Paper Lithograph Mat Floating Dramatically on Dark Gallery Wall */
+.museum-mat {
+  width: clamp(220px, 22vw, 320px);
+  padding: 18px 18px 26px;
+  background: #F2F0E8;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform: translateY(0);
+  transition: transform 0.45s var(--ease-editorial), box-shadow 0.45s var(--ease-editorial);
+}
+
+.museum-mat:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 36px 84px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.museum-mat img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  background: #F2F0E8;
+}
+
+.museum-mat figcaption {
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: rgba(17, 17, 17, 0.58);
+  text-align: right;
+}
+
+/* ==========================================================================
+ * Recessed Control Layer (Quiet Chapter Ticks + Subtle Beat Rhythm Dots)
+ * ========================================================================== */
+#bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px var(--margin-x) 20px;
+  opacity: 0.44;
+  transition: opacity 0.35s ease;
+}
+
+#bottom-nav:hover,
+#bottom-nav:focus-within { opacity: 1; }
+
+body[data-slide="3"] .nav-utils .nav-arrow,
+body[data-slide="3"] .nav-utils .nav-quiet { color: rgba(244, 242, 236, 0.78); }
+body[data-slide="3"] .nav-utils .nav-arrow:hover,
+body[data-slide="3"] .nav-utils .nav-quiet:hover { color: #FFFFFF; }
+
+.timeline { display: flex; align-items: center; gap: 10px; }
+
+.tl-stop {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 6px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--fg-muted);
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+.tl-stop:focus:not(:focus-visible),
+.beat-dot:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.tl-tick {
+  display: block;
+  width: 14px;
+  height: 1.5px;
+  background: var(--fg-faint);
+  transition: width 0.32s var(--ease-editorial), background-color 0.25s ease;
+}
+.tl-stop:hover .tl-stop:focus:not(:focus-visible),
+.beat-dot:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.tl-tick { width: 22px; background: var(--fg-muted); }
+.tl-stop.is-active .tl-stop:focus:not(:focus-visible),
+.beat-dot:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.tl-tick { width: 34px; background: var(--accent); }
+
+.tl-label {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--fg);
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.34s var(--ease-editorial), opacity 0.25s ease;
+}
+.tl-stop.is-active .tl-label,
+.tl-stop:hover .tl-label { max-width: 155px; opacity: 1; }
+
+/* Subtle Beat Rhythm Indicator Inside Active Chapter */
+.beat-dots {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.beat-dot {
+  appearance: none;
+  border: none;
+  background: var(--fg-faint);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.beat-dot.is-current {
+  background: var(--accent);
+  transform: scale(1.45);
+}
+
+.nav-utils { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.nav-arrow,
+.nav-quiet {
+  appearance: none;
+  border: none;
+  background: none;
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  cursor: pointer;
+  padding: 4px 2px;
+  transition: color 0.2s ease;
+}
+.nav-arrow { font-family: var(--font-mono); font-size: 1.08rem; }
+.nav-arrow:hover,
+.nav-quiet:hover,
+.nav-quiet[aria-pressed="true"],
+.nav-quiet[aria-expanded="true"] { color: var(--fg); }
+.nav-arrow:disabled { opacity: 0.2; cursor: default; }
+
+/* Hidden Lab Console */
+#lab-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 280px;
+  z-index: 30;
+  background: var(--bg);
+  border-left: 1px solid var(--fg-faint);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  transform: translateX(100%);
+  transition: transform 0.36s var(--ease-editorial), background-color 0.3s ease;
+}
+#lab-drawer.is-open { transform: translateX(0); }
+.lab-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--fg-faint); }
+.lab-title { font-size: 0.84rem; font-weight: 500; color: var(--fg); }
+.lab-group { display: flex; flex-direction: column; gap: 16px; }
+.lab-field { display: flex; flex-direction: column; gap: 8px; font-size: 0.78rem; color: var(--fg-muted); }
+.lab-field input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.lab-actions { display: flex; flex-direction: column; gap: 8px; }
+.lab-btn {
+  appearance: none;
+  border: 1px solid var(--fg-faint);
+  background: none;
+  color: var(--fg);
+  padding: 9px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.lab-btn:hover,
+.lab-btn.is-active { border-color: var(--accent); color: var(--accent); }
+.lab-btn kbd { font-family: var(--font-mono); font-size: 0.68rem; color: var(--fg-muted); }
+.lab-seed { margin-top: auto; font-family: var(--font-mono); font-size: 0.72rem; color: var(--fg-muted); }
+
+@media (max-width: 900px) {
+  .beat { max-width: 86vw; }
+  .finale-stage { grid-template-columns: 1fr; gap: 22px; }
+  .museum-mat { width: 240px; }
+  .tl-label { display: none; }
+}

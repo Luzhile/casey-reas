@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casey Reas — 把代码变成画布的艺术家</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-act="dark" data-slide="0" data-beat="0">
+
+  <!-- Cinematic Camera Rig Wrapping Real-Time Generative Stages -->
+  <div id="camera-rig" aria-hidden="true">
+    <canvas id="gl-canvas"></canvas>
+    <canvas id="c2d-canvas"></canvas>
+  </div>
+  <canvas id="wipe-canvas" aria-hidden="true"></canvas>
+  <div id="shutter-flash" aria-hidden="true"></div>
+
+  <!-- Direct Draggable Optical Blade (Act 04 Gatefold X-Ray & Act 07 Slit-Scan) -->
+  <div id="drag-divider" role="slider" aria-label="横向光学剖面线" aria-valuemin="8" aria-valuemax="92" aria-valuenow="50" tabindex="0"></div>
+
+  <!-- =========================================================================
+       CHOREOGRAPHED BEAT-BY-BEAT DOCUMENTARY STAGE
+       ========================================================================= -->
+  <main id="narrative-stage">
+
+    <!-- ACT 01 / 序幕 · 认识 Casey Reas (2 Beats) -->
+    <section class="chapter is-active" data-index="0" data-beats="2" aria-label="序幕：Casey Reas">
+      <div class="beat beat--bottom-center beat-anim--rise is-current" data-beat="0">
+        <p class="voice-serif voice-serif--light">凯西·里亚斯（Casey Reas），1972 年生于美国俄亥俄州。<br />他一直在做一件事：把软件当成绘画媒介。</p>
+      </div>
+
+      <div class="beat beat--bottom-center beat-anim--drift" data-beat="1">
+        <p class="voice-serif voice-serif--light">他是开源语言 Processing 的联合创始人，<br />作品被惠特尼美术馆、蓬皮杜艺术中心与 V&amp;A 永久收藏。</p>
+      </div>
+    </section>
+
+    <!-- ACT 02 / 1968–2003 · 思想谱系 (Left Editorial Rhythm <-> Right Dedicated Constellation Arena: Zero Overlap!) -->
+    <section class="chapter chapter--origin" data-index="1" data-beats="4" aria-label="第一幕：思想谱系">
+      <div class="beat beat--tl beat--narrow beat-anim--rise" data-beat="0">
+        <span class="year-mark">1968</span>
+        <h2 class="beat-title kinetic-title" data-text="读到 Sol LeWitt">读到 Sol LeWitt</h2>
+        <p class="voice-body">在辛辛那提学完平面设计后，Reas 一直不满于画面的静止。</p>
+        <p class="voice-body">直到读到观念艺术家 Sol LeWitt 1968 年的墙面文字指令，他第一次意识到：画作未必需要一笔笔手绘，几句清晰的规则同样能生成图像。</p>
+      </div>
+
+      <div class="beat beat--bl beat--narrow beat-anim--drift" data-beat="1">
+        <span class="year-mark">1999</span>
+        <h2 class="beat-title kinetic-title" data-text="考入 MIT 媒体实验室">考入 MIT 媒体实验室</h2>
+        <p class="voice-body">1999 年，他进入麻省理工媒体实验室，师从设计师 John Maeda。</p>
+        <p class="voice-body">在那里他接触到底层图形编程，也确立了一个至今未变的判断：视觉创作者应当亲手编写自己的工具。</p>
+      </div>
+
+      <div class="beat beat--tl beat--narrow beat-anim--rise" data-beat="2">
+        <span class="year-mark">2001</span>
+        <h2 class="beat-title kinetic-title" data-text="开发 Processing">开发 Processing</h2>
+        <p class="voice-body">两年后，他与同门 Ben Fry 联手开发出开源语言 Processing。</p>
+        <p class="voice-body">这门专为视觉表达设计的编程工具，很快成为他此后全部创作的起点。</p>
+      </div>
+
+      <div class="beat beat--bl beat--narrow beat-anim--drift" data-beat="3">
+        <span class="year-mark">2003</span>
+        <h2 class="beat-title kinetic-title" data-text="任教 UCLA">任教 UCLA</h2>
+        <p class="voice-body">2003 年，他受聘于加州大学洛杉矶分校（UCLA）设计媒体艺术系。</p>
+        <p class="voice-body" id="gen-note">此后二十多年里，他始终同时扮演着三个角色：工具开发者、艺术家与教师。</p>
+      </div>
+    </section>
+
+    <!-- ACT 03 / 2001 · Processing (Year-Digit Ripples: 2000 -> 2001 -> 2012 + Highlighted Finale!) -->
+    <section class="chapter" data-index="2" data-beats="3" aria-label="第二幕：Processing">
+      <div class="beat beat--tl beat--wide beat-anim--rise" data-beat="0">
+        <span class="year-mark year-mark--cobalt">2000</span>
+        <h2 class="beat-title kinetic-title" data-text="当年写代码有多难">当年写代码有多难</h2>
+        <p class="voice-serif voice-serif--light">回到 2000 年前后。</p>
+        <p class="voice-serif voice-serif--light">那时想用电脑做图形实验，绕不开繁复的 C++ 工程代码，<br />绝大多数视觉创作者都被拦在门外。</p>
+      </div>
+
+      <div class="beat beat--tr beat--wide beat-anim--drift" data-beat="1">
+        <span class="year-mark year-mark--cobalt">2001</span>
+        <h2 class="beat-title">一本代码素描本</h2>
+        <p class="voice-serif voice-serif--light voice-serif--right">2001 年，Reas 与 Ben Fry 推出了 Processing。</p>
+        <p class="voice-serif voice-serif--light voice-serif--right">它把复杂的图形接口大幅简化，<br />让写代码像拿起铅笔在速写本上画草图一样顺手。</p>
+      </div>
+
+      <div class="beat beat--tl beat--wide beat-anim--highlight" data-beat="2">
+        <span class="year-mark year-mark--cobalt">2012</span>
+        <p class="voice-highlight">几行代码就能立刻画出活的图形，<br />点燃了全球创意编程运动。</p>
+      </div>
+
+      <div class="instrument instrument--br code-sculpture" data-show-from="2" aria-label="实时可拖拽 Processing 参数">
+        <div class="code-line"><span class="ck">cols</span> <b class="scrub-num" data-param="cols" data-min="10" data-max="38" data-step="1">26</b></div>
+        <div class="code-line"><span class="ck">angle</span> <b class="scrub-num" data-param="angle" data-min="0" data-max="6.28" data-step="0.05">1.35</b></div>
+        <div class="code-line"><span class="ck">scale</span> <b class="scrub-num" data-param="scale" data-min="14" data-max="58" data-step="1">34</b></div>
+        <div class="code-line"><span class="ck">wave</span> <b class="scrub-num" data-param="wave" data-min="0.1" data-max="2.4" data-step="0.05">0.95</b></div>
+      </div>
+    </section>
+
+    <!-- ACT 04 / 2004 · {Software} Structures (Strictly Left of Split Blade & Clear of Title!) -->
+    <section class="chapter" data-index="3" data-beats="4" aria-label="第三幕：Software Structures">
+      <div class="beat beat--tl beat--narrow beat-anim--rise" data-beat="0">
+        <span class="year-mark">2004</span>
+        <h2 class="beat-title kinetic-title" data-text="惠特尼美术馆的委约">惠特尼美术馆的委约</h2>
+        <p class="voice-body">工具造好三年后，纽约惠特尼美术馆向他发来委约。</p>
+        <p class="voice-body">这次 Reas 先放下了键盘，用日常英文写下几段简短的绘图规则，向早年启发自己的 Sol LeWitt 致敬。</p>
+      </div>
+
+      <div class="beat beat--tl beat--narrow beat-anim--drift" data-beat="1">
+        <span class="year-mark">2004</span>
+        <h2 class="beat-title">同一份规则，各自编码</h2>
+        <p class="voice-body">他把这些文字发给几位程序员，请大家按各自的理解写成软件。</p>
+        <p class="voice-body">最终在《{Software} Structures》里出现的画面各不相同，内在关系却一脉相承。</p>
+      </div>
+
+      <div class="beat beat--bl beat--narrow beat-anim--scale" data-beat="2">
+        <p class="voice-serif">在他看来，规则本身就是作品。</p>
+      </div>
+
+      <div class="beat beat--bl beat--narrow beat-anim--rise" data-beat="3">
+        <p class="voice-body">以代表作 <em>Structure #003</em> 为例，现在画布是一片空白。</p>
+        <p class="voice-body">逐条开启右侧的四句原始指令，看看一百个圆环如何自己织出画面。</p>
+      </div>
+
+      <!-- 4 Rules Default OFF (Click to Turn ON!) -->
+      <div class="instrument instrument--br" data-show-from="3">
+        <ol class="rule-stack" aria-label="Structure 003 原版四条规则">
+          <li><button type="button" class="rule-chip" data-rule="r1"><span>01</span> 沿直线匀速移动</button></li>
+          <li><button type="button" class="rule-chip" data-rule="r2"><span>02</span> 触碰边界时约束</button></li>
+          <li><button type="button" class="rule-chip" data-rule="r3"><span>03</span> 重叠时逐渐远离</button></li>
+          <li><button type="button" class="rule-chip" data-rule="r4"><span>04</span> 重叠圆心间连线</button></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ACT 05 / 2004–2010 · Process (Clear PROCESS Letters + Split Beat 0 / Beat 1!) -->
+    <section class="chapter" data-index="4" data-beats="4" aria-label="第四幕：Process">
+      <div class="beat beat--bl beat-anim--rise" data-beat="0">
+        <span class="year-mark">2004–10</span>
+        <h2 class="beat-title kinetic-title" data-text="让画面自己生长">让画面自己生长</h2>
+        <p class="voice-body">顺着这套思路，Reas 在 2004 至 2010 年间创作了代表作《Process》系列。</p>
+      </div>
+
+      <div class="beat beat--bl beat-anim--drift" data-beat="1">
+        <p class="voice-serif">上百个各自只管直行、避让邻居的圆环不断相遇，竟像植物根系或神经脉络一样，自己长出了致密的线条。</p>
+      </div>
+
+      <div class="beat beat--tr beat-anim--scale" data-beat="2">
+        <blockquote class="monument-quote">“软件没有终点，<br />但人类需要画框。”</blockquote>
+      </div>
+
+      <div class="beat beat--bl beat-anim--rise" data-beat="3">
+        <p class="voice-body">于是他在程序持续运转的千万帧里挑出一瞬，印成版画，让流动的软件在展厅墙面上停驻下来。</p>
+      </div>
+
+      <div class="instrument instrument--br instrument--row" data-show-from="3">
+        <span class="slice-feedback" id="slice-feedback" aria-live="polite"></span>
+        <button type="button" class="native-stamp" id="btn-slice">定格一帧版画</button>
+      </div>
+    </section>
+
+    <!-- ACT 06 / 2003— · UCLA 讲台教书画 -->
+    <section class="chapter" data-index="5" data-beats="3" aria-label="第五幕：UCLA 讲台与生成语法">
+      <div class="beat beat--tl beat--wide beat-anim--rise" data-beat="0">
+        <span class="year-mark">2003—</span>
+        <h2 class="beat-title kinetic-title" data-text="二十年的 UCLA 讲台">二十年的 UCLA 讲台</h2>
+        <p class="voice-body">在个人创作之外，Reas 从 2003 年起便一直站在 UCLA 的教室里。</p>
+        <p class="voice-body">怎样把抽象的代码直觉讲给设计系学生，成了他另一条主线。</p>
+      </div>
+
+      <div class="beat beat--tr beat-anim--drift" data-beat="1">
+        <p class="voice-serif voice-serif--right">在课堂与合著的《FORM+CODE》里，他把复杂的生成艺术拆解成一套清晰方法：<br />为简单「形态」赋予「行为」，再让无数「元素」共处成「系统」。</p>
+      </div>
+
+      <div class="beat beat--tl beat-anim--rise" data-beat="2">
+        <p class="voice-body">改变右侧的形态与行为组合，眼前这座由粒子织成的课堂，也会随之散开、旋转或重新聚拢。</p>
+      </div>
+
+      <div class="instrument instrument--tr grammar-strip" data-show-from="2" role="group" aria-label="Process 语法实时控制">
+        <div class="grammar-group">
+          <span class="g-label">形态</span>
+          <button type="button" class="opt-btn is-selected" data-grammar="form" data-val="circle">圆环</button>
+          <button type="button" class="opt-btn" data-grammar="form" data-val="line">线刃</button>
+        </div>
+        <div class="grammar-group">
+          <span class="g-label">行为</span>
+          <button type="button" class="opt-btn is-selected" data-grammar="behavior" data-val="reform">聚合</button>
+          <button type="button" class="opt-btn" data-grammar="behavior" data-val="avoid">排斥</button>
+          <button type="button" class="opt-btn" data-grammar="behavior" data-val="orbit">环绕</button>
+        </div>
+        <div class="grammar-group">
+          <span class="g-label">痕迹</span>
+          <button type="button" class="opt-btn is-selected" data-grammar="trace" data-val="accumulate">墨迹</button>
+          <button type="button" class="opt-btn" data-grammar="trace" data-val="live">实时</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 07 / 2018— · Compressed Cinema (2 Beats) -->
+    <section class="chapter" data-index="6" data-beats="2" aria-label="第六幕：Compressed Cinema">
+      <div class="beat beat--tl beat--wide beat-anim--rise" data-beat="0">
+        <span class="year-mark year-mark--dark">2018</span>
+        <h2 class="beat-title beat-title--light kinetic-title" data-text="把电影交给神经网络">把电影交给神经网络</h2>
+        <p class="voice-body">写了近二十年精确的代码规则之后，Reas 在 2018 年决定松开控制权。</p>
+        <p class="voice-body">他与德国电子音乐人 Jan St. Werner 合作，推出了影音作品《Compressed Cinema》。</p>
+      </div>
+
+      <div class="beat beat--br beat-anim--drift" data-beat="1">
+        <p class="voice-serif voice-serif--light voice-serif--right">整部长篇电影被拆碎、重新喂进神经网络。<br />原本线性的镜头彼此渗透变形，他从“编写规则”走向了“训练机器重新回忆电影”。</p>
+      </div>
+
+      <div class="instrument instrument--bl" data-show-from="1">
+        <button type="button" class="native-stamp native-stamp--light" id="btn-cinema-audio">开启生成音景</button>
+      </div>
+    </section>
+
+    <!-- ACT 08 / 1972— · 深黑展厅回顾室 -->
+    <section class="chapter chapter--archive" data-index="7" data-beats="2" aria-label="终幕：Casey Reas 全景档案">
+      <div class="beat beat--mid-center beat-anim--scale" data-beat="0">
+        <p class="voice-serif voice-serif--light voice-serif--center">从亲手造工具、写规则，到执教二十年、与机器共创影像。<br />Casey Reas 用四分之一世纪，证明了软件本身可以是一门独立的视觉艺术。</p>
+      </div>
+
+      <div class="beat beat--archive-full beat-anim--rise" data-beat="1">
+        <div class="finale-stage">
+          <div class="finale-monograph">
+            <p class="finale-epitaph">软件是一种用来思考和观看的媒介。</p>
+
+            <div class="finale-timeline" aria-label="生平年表">
+              <div class="ft-item"><b>1972</b><span>俄亥俄出生 · 辛辛那提 DAAP</span></div>
+              <div class="ft-item"><b>1999</b><span>MIT Media Lab · 师从 John Maeda</span></div>
+              <div class="ft-item"><b>2001</b><span>与 Ben Fry 共创 Processing 与基金会</span></div>
+              <div class="ft-item"><b>2003</b><span>UCLA 设计媒体艺术系教授 ·《FORM+CODE》</span></div>
+              <div class="ft-item"><b>2004—</b><span>惠特尼 · 蓬皮杜 · V&amp;A · LACMA 馆藏</span></div>
+            </div>
+
+            <div class="finale-citations" aria-label="原始文献与馆藏直链">
+              <a href="https://whitney.org/exhibitions/software-structures" target="_blank" rel="noopener noreferrer">{Software} Structures ↗</a>
+              <a href="https://github.com/REAS/SoftwareStructures" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a>
+              <a href="https://reas.com/process" target="_blank" rel="noopener noreferrer">Process ↗</a>
+              <a href="https://reas.com/compressed-cinema" target="_blank" rel="noopener noreferrer">Compressed Cinema ↗</a>
+              <a href="https://dam.org/museum/artists_ui/artists/reas-casey/" target="_blank" rel="noopener noreferrer">DAM 档案 ↗</a>
+            </div>
+
+            <div class="finale-actions">
+              <button type="button" class="stage-link" id="btn-export-print">导出你的限量版画</button>
+              <button type="button" class="stage-link" id="btn-auto-tour">从头重温全篇</button>
+            </div>
+          </div>
+
+          <figure class="museum-mat">
+            <img id="edition-preview" alt="Process 生成版画切片" />
+            <figcaption id="edition-caption">EDITION #01 · SEED 0x0000</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Recessed Minimalist Navigation -->
+  <nav id="bottom-nav" aria-label="横向故事与章节导航">
+    <div class="timeline" id="timeline" role="tablist">
+      <button type="button" class="tl-stop is-active" data-goto="0" role="tab" aria-selected="true"><span class="tl-tick"></span><span class="tl-label">序幕</span></button>
+      <button type="button" class="tl-stop" data-goto="1" role="tab" aria-selected="false"><span class="tl-tick"></span><span class="tl-label">1968–03 谱系</span></button>
+      <button type="button" class="tl-stop" data-goto="2" role="tab" aria-selected="false"><span class="tl-tick"></span><span class="tl-label">2001 Processing</span></button>
+      <button type="button" class="tl-stop" data-goto="3" role="tab" aria-selected="false"><span class="tl-tick"></span><span class="tl-label">2004 规则宣言</span></button>
+      <button type="button" class="tl-stop" data-goto="4" role="tab" aria-selected="false"><span class="tl-tick"></span><span class="tl-label">2004–10 Process</span></button>
+      <button type="button" class="tl-stop" data-goto="5" role="tab" aria-selected="false"><span class="tl-tick"></span><span class="tl-label">UCLA 讲台</span></button>
+      <button type="button" class="tl-stop" data-goto="6" role="tab" aria-selected="false"><span class="tl-tick"></span><span class="tl-label">2018 压缩电影</span></button>
+      <button type="button" class="tl-stop" data-goto="7" role="tab" aria-selected="false"><span class="tl-tick"></span><span class="tl-label">1972— 档案</span></button>
+    </div>
+
+    <div class="beat-dots" id="beat-dots" aria-label="当前幕叙事节拍"></div>
+
+    <div class="nav-utils">
+      <button type="button" class="nav-arrow" id="btn-prev" aria-label="上一拍">←</button>
+      <button type="button" class="nav-arrow" id="btn-next" aria-label="下一拍">→</button>
+      <button type="button" class="nav-quiet" id="btn-audio" aria-pressed="false">声音</button>
+      <button type="button" class="nav-quiet" id="btn-lab" aria-expanded="false">参数</button>
+    </div>
+  </nav>
+
+  <!-- Hidden Lab Console -->
+  <aside id="lab-drawer" aria-label="实时算法控制台" aria-hidden="true">
+    <div class="lab-head">
+      <span class="lab-title">算法控制台</span>
+      <button type="button" class="nav-quiet" id="btn-lab-close">关闭</button>
+    </div>
+
+    <div class="lab-group">
+      <label class="lab-field">
+        <span>演化速率</span>
+        <input type="range" id="ctrl-speed" min="0.1" max="2.4" step="0.05" value="1.0" />
+      </label>
+      <label class="lab-field">
+        <span>密度 / 流体扭曲</span>
+        <input type="range" id="ctrl-density" min="0.4" max="1.6" step="0.05" value="1.0" />
+      </label>
+    </div>
+
+    <div class="lab-actions">
+      <button type="button" class="lab-btn" id="lab-xray">X-Ray 骨架透视 <kbd>X</kbd></button>
+      <button type="button" class="lab-btn" id="lab-pause">暂停演化 <kbd>P</kbd></button>
+      <button type="button" class="lab-btn" id="lab-reseed">播撒新种子 <kbd>R</kbd></button>
+      <button type="button" class="lab-btn" id="lab-pure">隐藏文字层 <kbd>H</kbd></button>
+      <button type="button" class="lab-btn" id="lab-save">保存画幅 PNG <kbd>S</kbd></button>
+    </div>
+
+    <div class="lab-seed" id="lab-seed">SEED 0x0000</div>
+  </aside>
+
+  <script src="js/engine-webgl.js"></script>
+  <script src="js/engine-audio.js"></script>
+  <script src="js/scenes-canvas.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
